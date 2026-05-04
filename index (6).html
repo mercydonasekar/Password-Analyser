@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Password Strength Checker</title>
+<style>
+  body { font-family: sans-serif; max-width: 480px; margin: 60px auto; padding: 0 1rem; background: #f5f5f5; }
+  h2 { text-align: center; margin-bottom: 1.5rem; }
+  .box { background: #fff; border-radius: 10px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+  input { width: 100%; padding: .7rem; font-size: 1rem; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+  .bar { height: 8px; border-radius: 4px; margin: .75rem 0; background: #eee; }
+  .fill { height: 100%; border-radius: 4px; width: 0; transition: width .3s, background .3s; }
+  .label { font-weight: bold; margin-bottom: .75rem; }
+  .checks { list-style: none; padding: 0; margin: 0; font-size: .9rem; }
+  .checks li { padding: 3px 0; }
+  .checks li::before { margin-right: 6px; }
+  .pass::before { content: "✅"; }
+  .fail::before { content: "❌"; }
+  .tip { margin-top: 1rem; font-size: .85rem; color: #555; background: #f0f0f0; padding: .75rem; border-radius: 6px; }
+</style>
+</head>
+<body>
+<h2>🔐 Password Checker</h2>
+<div class="box">
+  <input type="password" id="pw" placeholder="Type your password…" oninput="check(this.value)">
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <div class="label" id="label">—</div>
+  <ul class="checks" id="checks"></ul>
+  <div class="tip" id="tip"></div>
+</div>
+
+<script>
+const rules = [
+  { text: "At least 8 characters",    test: p => p.length >= 8 },
+  { text: "Uppercase letter (A–Z)",   test: p => /[A-Z]/.test(p) },
+  { text: "Lowercase letter (a–z)",   test: p => /[a-z]/.test(p) },
+  { text: "Number (0–9)",             test: p => /[0-9]/.test(p) },
+  { text: "Special character (!@#…)", test: p => /[^a-z0-9]/i.test(p) },
+];
+
+const levels = [
+  { label: "—",           color: "#eee",    tip: "" },
+  { label: "Very Weak 😟", color: "#e74c3c", tip: "Try making it longer." },
+  { label: "Weak 😕",      color: "#e67e22", tip: "Add uppercase letters or numbers." },
+  { label: "Fair 🙂",      color: "#f1c40f", tip: "Add a special character like ! or @." },
+  { label: "Strong 💪",    color: "#2ecc71", tip: "Great! Consider going even longer." },
+  { label: "Very Strong 🔥",color:"#27ae60", tip: "Excellent password!" },
+];
+
+function check(pw) {
+  const passed = rules.filter(r => r.test(pw)).length;
+  const score  = pw.length === 0 ? 0 : Math.min(5, passed + (pw.length >= 12 ? 1 : 0));
+  const lvl    = levels[score];
+
+  document.getElementById("fill").style.cssText  = `width:${score/5*100}%;background:${lvl.color}`;
+  document.getElementById("label").style.color    = lvl.color;
+  document.getElementById("label").textContent    = lvl.label;
+  document.getElementById("checks").innerHTML     = rules.map(r =>
+    `<li class="${r.test(pw) ? 'pass' : 'fail'}">${r.text}</li>`).join("");
+  document.getElementById("tip").textContent      = lvl.tip;
+}
+</script>
+</body>
+</html>
